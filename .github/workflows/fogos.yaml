@@ -3,6 +3,9 @@ name: Build Kernel fogos 6.1
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   ci:
     runs-on: ubuntu-latest
@@ -11,12 +14,9 @@ jobs:
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
 
       - name: Clonar scripts
-        uses: actions/checkout@v4
-        with:
-          repository: SushiKernel/scripts
-          ref: fogos
-          token: ${{ secrets.TOKEN_GITHUB }}
-          path: scripts
+        env:
+          TOKEN: ${{ secrets.TOKEN_GITHUB }}
+        run: git clone --depth=1 -b fogos "https://x-access-token:${TOKEN}@github.com/SushiKernel/scripts.git" scripts
 
       - name: Dependências
         run: |
@@ -34,15 +34,11 @@ jobs:
         working-directory: scripts
         run: bash sushi.sh
 
-      - name: Enviar zip
-        uses: actions/upload-artifact@v4
-        with:
-          name: SushiKernel-6.1-fogos
-          path: scripts/Sushi-6.1-*.zip
-
-      - name: Enviar log
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: log
-          path: scripts/moe.log
+      - name: Publicar zip (release em rascunho)
+        working-directory: scripts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "fogos-6.1-${{ github.run_number }}-${{ github.run_attempt }}" Sushi-6.1-*.zip moe.log \
+            --repo "$GITHUB_REPOSITORY" --draft \
+            --title "fogos 6.1 #${{ github.run_number }}" --notes "Build experimental, sem teste em aparelho."
