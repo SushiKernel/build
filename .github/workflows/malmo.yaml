@@ -2,10 +2,6 @@ name: Build Kernel malmo 6.1
 
 on:
   workflow_dispatch:
-    inputs:
-      vendor_boot_url:
-        description: "Link do vendor_boot.img da ROM do malmo"
-        required: true
 
 permissions:
   contents: write
@@ -20,7 +16,7 @@ jobs:
       - name: Clonar scripts
         env:
           TOKEN: ${{ secrets.TOKEN_GITHUB }}
-        run: git clone --depth=1 -b malmo "https://x-access-token:${TOKEN}@github.com/SushiKernel/scripts.git" scripts
+        run: git clone --depth=1 -b fogos "https://x-access-token:${TOKEN}@github.com/SushiKernel/scripts.git" scripts
 
       - name: Dependências
         run: |
@@ -36,8 +32,6 @@ jobs:
 
       - name: Compilar
         working-directory: scripts
-        env:
-          VENDOR_BOOT_URL: ${{ inputs.vendor_boot_url }}
         run: bash sushi.sh
 
       - name: Publicar zip (release em rascunho)
@@ -47,4 +41,4 @@ jobs:
         run: |
           gh release create "malmo-6.1-${{ github.run_number }}-${{ github.run_attempt }}" Sushi-6.1-*.zip moe.log \
             --repo "$GITHUB_REPOSITORY" --draft \
-            --title "malmo 6.1 #${{ github.run_number }}" --notes "Build experimental."
+            --title "malmo 6.1 #${{ github.run_number }}" --notes "Build experimental"
