@@ -16,7 +16,7 @@ jobs:
       - name: Clonar scripts
         env:
           TOKEN: ${{ secrets.TOKEN_GITHUB }}
-        run: git clone --depth=1 -b fogos "https://x-access-token:${TOKEN}@github.com/SushiKernel/scripts.git" scripts
+        run: git clone --depth=1 -b malmo "https://x-access-token:${TOKEN}@github.com/SushiKernel/scripts.git" scripts
 
       - name: Dependências
         run: |
